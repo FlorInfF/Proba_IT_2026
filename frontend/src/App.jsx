@@ -1,5 +1,5 @@
 import Button from "./components/ui/Button"
-import iconUrl from "./assets/filter.svg"
+import iconUrl from "./assets/clip_icon.svg"
 import { useState } from "react";
 
 export default function App() {
@@ -7,9 +7,10 @@ export default function App() {
   return (
     <>
       <Button
-        label="test"
-        size="big"
+        label=""
+        bgColor="dark"
         icon={iconUrl}
+        className="p-5"
         onClick={() => {console.log(count); setCount((prev) => prev + 1); setCount((prev) => prev + 1);}}
       />
     </>
