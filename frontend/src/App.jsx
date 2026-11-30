@@ -1,5 +1,5 @@
 import Button from "./components/ui/Button"
-import iconUrl from "./assets/react.svg"
+import iconUrl from "./assets/filter.svg"
 import { useState } from "react";
 
 export default function App() {

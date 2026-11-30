@@ -5,6 +5,7 @@ export const textColors = {
 
 export const buttonVariants = {
     size: {
+        default:"p-4",
         small:  "px-4 py-2 text-base",
         big:    "px-12 py-4 text-2xl"
     },
