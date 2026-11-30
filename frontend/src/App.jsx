@@ -10,7 +10,7 @@ export default function App() {
         label="test"
         size="big"
         icon={iconUrl}
-        onClick={() => {console.log(count); setCount(count + 1); setCount(count + 1);}}
+        onClick={() => {console.log(count); setCount((prev) => prev + 1); setCount((prev) => prev + 1);}}
       />
     </>
   )
