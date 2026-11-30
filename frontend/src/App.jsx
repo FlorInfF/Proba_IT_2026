@@ -1,4 +1,5 @@
 import Button from "./components/ui/Button"
+import iconUrl from "./assets/react.svg"
 
 export default function App() {
   return (
@@ -6,6 +7,7 @@ export default function App() {
       <Button
         label="test"
         size="big"
+        icon={iconUrl}
       />
     </>
   )
