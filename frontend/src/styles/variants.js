@@ -14,3 +14,8 @@ export const buttonVariants = {
         dark:   "bg-zinc-800"
     }
 }
+
+export const themeColors = {
+    blue:"bg-blue-700",
+    sea: "bg-sky-900"
+}

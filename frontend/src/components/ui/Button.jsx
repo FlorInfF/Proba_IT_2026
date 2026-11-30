@@ -13,7 +13,7 @@ export default function Button ({
 {
 
     const classes = twMerge(
-        "rounded-lg",
+        "rounded-lg drop-shadow-lg",
         textColors[textColor],
         buttonVariants.color[bgColor],
         buttonVariants.size[size],
@@ -23,7 +23,7 @@ export default function Button ({
 
     return (
         <button className={classes} onClick={onClick}>
-            {icon && <img src={icon} alt="aaaa" className="h-6 w-6"/>}
+            {icon && <img src={icon} alt="" className="h-6 w-6"/>}
             {label}
         </button>
     )
