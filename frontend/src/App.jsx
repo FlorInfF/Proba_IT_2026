@@ -11,7 +11,7 @@ export default function App() {
   const [count, setCount] = useState(0);
   return (
     <>
-      <Navbar isLogged={false} />
+      <Navbar isLogged={false} page="register" />
       <Container bgColor="sea">
         <Button
           label=""
