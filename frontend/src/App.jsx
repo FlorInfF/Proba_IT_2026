@@ -5,11 +5,13 @@ import Input from "./components/ui/Input.jsx";
 
 import iconUrl from "./assets/clip_icon.svg"
 import Container from "./components/ui/Container.jsx";
+import Navbar from "./components/layout/Navbar.jsx";
 
 export default function App() {
   const [count, setCount] = useState(0);
   return (
     <>
+      <Navbar isLogged={false} />
       <Container bgColor="sea">
         <Button
           label=""
