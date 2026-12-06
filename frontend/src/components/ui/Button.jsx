@@ -8,12 +8,14 @@ export default function Button ({
     label,
     icon,
     onClick,
+    type = "button",
+    disabled = false,
     className
 })
 {
 
     const classes = twMerge(
-        "rounded-lg drop-shadow-lg",
+        "rounded-lg drop-shadow-lg transition-opacity disabled:opacity-60 disabled:cursor-not-allowed",
         textColors[textColor],
         buttonVariants.color[bgColor],
         buttonVariants.size[size],
@@ -22,7 +24,7 @@ export default function Button ({
     )
 
     return (
-        <button className={classes} onClick={onClick}>
+        <button type={type} disabled={disabled} className={classes} onClick={onClick}>
             {icon && <img src={icon} alt="" className="h-6 w-6"/>}
             {label}
         </button>

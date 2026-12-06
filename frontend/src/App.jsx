@@ -1,28 +1,32 @@
-import { useState } from "react";
-
-import Button from "./components/ui/Button"
-import Input from "./components/ui/Input.jsx";
-
-import iconUrl from "./assets/clip_icon.svg"
-import Container from "./components/ui/Container.jsx";
-import Navbar from "./components/layout/Navbar.jsx";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import MainLayout from "./components/layout/MainLayout";
+import { AuthProvider } from "./features/auth/AuthContext";
+import LoginPage from "./features/auth/LoginPage";
+import ProfilePage from "./features/auth/ProfilePage";
+import ProtectedRoute from "./features/auth/ProtectedRoute";
+import RegisterPage from "./features/auth/RegisterPage";
+import VlogsPage from "./features/projects/VlogsPage";
+import HomePage from "./pages/HomePage";
 
 export default function App() {
-  const [count, setCount] = useState(0);
   return (
-    <>
-      <Navbar isLogged={false} page="register" />
-      <Container bgColor="sea">
-        <Button
-          label=""
-          bgColor="dark"
-          icon={iconUrl}
-          className="p-5"
-          onClick={() => {console.log(count); setCount((prev) => prev + 1); setCount((prev) => prev + 1);}}
-        />
-        <Input placeholder="test"/>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/vlogs" element={<VlogsPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
 
-      </Container>
-    </>
-  )
+            <Route element={<ProtectedRoute />}>
+              <Route path="/profile" element={<ProfilePage />} />
+            </Route>
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
 }
