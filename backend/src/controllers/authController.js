@@ -115,6 +115,10 @@ export async function updateMe(req, res, next) {
       updates.phone = phone.trim();
     }
 
+    if (req.file) {
+      updates.avatarUrl = `/uploads/${req.file.filename}`;
+    }
+
     const user = await User.findByIdAndUpdate(req.user.id, updates, {
       new: true,
       runValidators: true,

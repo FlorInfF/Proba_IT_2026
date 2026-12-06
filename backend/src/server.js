@@ -2,7 +2,9 @@ import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
 import mongoose from "mongoose";
+import { UPLOADS_DIR } from "./middleware/uploadMiddleware.js";
 import authRoutes from "./routes/authRoutes.js";
+import vlogRoutes from "./routes/vlogRoutes.js";
 
 dotenv.config();
 
@@ -15,6 +17,7 @@ app.use(
   })
 );
 app.use(express.json());
+app.use("/uploads", express.static(UPLOADS_DIR));
 
 app.get("/api/health", (_req, res) => {
   const isConnected = mongoose.connection.readyState === 1;
@@ -25,6 +28,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/vlogs", vlogRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error(err);
