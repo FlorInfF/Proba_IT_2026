@@ -53,7 +53,14 @@ export default function TagFilterMenu({
   if (!isOpen) return null;
 
   return (
-    <div className="absolute right-0 top-12 z-30 w-72 rounded-2xl border border-white/25 bg-sky-900 p-4 text-white shadow-xl">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 sm:absolute sm:inset-auto sm:right-0 sm:top-12 sm:z-30 sm:block sm:bg-transparent sm:p-0"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xs rounded-2xl border border-white/25 bg-sky-900 p-4 text-white shadow-xl sm:w-72"
+      >
       <div className="mb-3 flex items-center justify-between">
         <span className="text-sm font-semibold">Filter by tags (OR)</span>
         <button
@@ -107,6 +114,7 @@ export default function TagFilterMenu({
           />
         </div>
       )}
+      </div>
     </div>
   );
 }
