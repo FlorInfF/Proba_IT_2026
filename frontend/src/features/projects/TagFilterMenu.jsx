@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Fuse from "fuse.js";
 import { apiRequest } from "../../services/api";
 import Button from "../../components/ui/Button";
 import SearchBar from "../../components/ui/SearchBar";
@@ -18,10 +19,16 @@ export default function TagFilterMenu({
     if (!isOpen) return;
 
     if (availableTagsProp) {
-      const q = tagQuery.trim().toLowerCase();
-      setTags(
-        availableTagsProp.filter((t) => !q || t.toLowerCase().includes(q))
-      );
+      const q = tagQuery.trim();
+      if (!q) {
+        setTags(availableTagsProp);
+      } else {
+        const fuse = new Fuse(availableTagsProp, {
+          threshold: 0.4,
+          ignoreLocation: true,
+        });
+        setTags(fuse.search(q).map((r) => r.item));
+      }
       return;
     }
 

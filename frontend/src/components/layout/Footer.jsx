@@ -31,7 +31,7 @@ export default function Footer() {
                 aria-label={item.name}
                 className="rounded-lg p-2 transition-colors hover:bg-white/10"
               >
-                <img src={item.icon} alt={item.name} className="h-6 w-6" />
+                <img src={item.icon} alt={item.name} className="h-6 w-6 brightness-0 invert" />
               </a>
             ))}
           </div>

@@ -128,7 +128,7 @@ export default function WatchVlogModal({ vlogId, onClose, onVlogUpdated }) {
                   : "bg-white/15 text-white hover:bg-white/25"
               }`}
             >
-              <span>{vlog.isLiked ? "▲" : "△"}</span>
+              <span>🐢</span>
               <span>{vlog.likesCount ?? 0}</span>
             </button>
           </div>

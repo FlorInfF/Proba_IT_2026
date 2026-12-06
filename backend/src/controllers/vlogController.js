@@ -1,12 +1,9 @@
 import fs from "fs";
 import path from "path";
+import Fuse from "fuse.js";
 import mongoose from "mongoose";
 import { UPLOADS_DIR } from "../middleware/uploadMiddleware.js";
 import Vlog from "../models/Vlog.js";
-
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
 
 function parseTags(rawTags) {
   if (!rawTags) return [];
@@ -37,7 +34,7 @@ function serializeVlog(vlog, userId) {
     ? likesArray.some((id) => id.toString() === userId.toString())
     : false;
 
-  const { likes: _likes, ...rest } = obj;
+  const { likes: _likes, viewerKeys: _viewerKeys, ...rest } = obj;
   return {
     ...rest,
     isLiked,
@@ -66,10 +63,11 @@ export async function listVlogs(req, res, next) {
       filter.author = req.user.id;
     }
 
-    if (search?.trim()) {
-      const rx = new RegExp(escapeRegex(search.trim()), "i");
-      filter.$or = [{ title: rx }, { description: rx }];
-    }
+    const docs = await Vlog.find(filter)
+      .sort({ createdAt: -1 })
+      .populate("author", "fullName avatarUrl");
+
+    let results = docs.map((v) => serializeVlog(v, req.user?.id));
 
     if (tags?.trim()) {
       const tagList = tags
@@ -77,19 +75,26 @@ export async function listVlogs(req, res, next) {
         .map((t) => t.trim())
         .filter(Boolean);
       if (tagList.length > 0) {
-        filter.tags = {
-          $in: tagList.map((t) => new RegExp(`^${escapeRegex(t)}$`, "i")),
-        };
+        results = results.filter((vlog) => {
+          const fuse = new Fuse(vlog.tags || [], {
+            threshold: 0.35,
+            ignoreLocation: true,
+          });
+          return tagList.some((selected) => fuse.search(selected).length > 0);
+        });
       }
     }
 
-    const vlogs = await Vlog.find(filter)
-      .sort({ createdAt: -1 })
-      .populate("author", "fullName avatarUrl");
+    if (search?.trim()) {
+      const fuse = new Fuse(results, {
+        keys: ["title", "description", "tags"],
+        threshold: 0.4,
+        ignoreLocation: true,
+      });
+      results = fuse.search(search.trim()).map((r) => r.item);
+    }
 
-    return res.status(200).json({
-      vlogs: vlogs.map((v) => serializeVlog(v, req.user?.id)),
-    });
+    return res.status(200).json({ vlogs: results });
   } catch (err) {
     return next(err);
   }
@@ -114,14 +119,24 @@ export async function getLeaderboard(req, res, next) {
 /** GET /api/vlogs/tags */
 export async function listTags(req, res, next) {
   try {
-    const query = req.query.q?.trim().toLowerCase() || "";
+    const query = req.query.q?.trim() || "";
     const allTags = await Vlog.distinct("tags");
-    const filtered = allTags
+    const cleanTags = allTags
       .filter((t) => typeof t === "string" && t.trim())
-      .filter((t) => !query || t.toLowerCase().includes(query))
       .sort((a, b) => a.localeCompare(b));
 
-    return res.status(200).json({ tags: filtered });
+    if (!query) {
+      return res.status(200).json({ tags: cleanTags });
+    }
+
+    const fuse = new Fuse(cleanTags, {
+      threshold: 0.4,
+      ignoreLocation: true,
+    });
+
+    return res.status(200).json({
+      tags: fuse.search(query).map((r) => r.item),
+    });
   } catch (err) {
     return next(err);
   }
@@ -135,13 +150,21 @@ export async function getVlogById(req, res, next) {
       return res.status(400).json({ message: "Invalid vlog ID." });
     }
 
-    const vlog = await Vlog.findByIdAndUpdate(
-      id,
-      { $inc: { views: 1 } },
+    const viewerKey = req.user ? `user:${req.user.id}` : `ip:${req.ip}`;
+
+    let vlog = await Vlog.findOneAndUpdate(
+      { _id: id, viewerKeys: { $ne: viewerKey } },
+      { $addToSet: { viewerKeys: viewerKey }, $inc: { views: 1 } },
       { new: true }
     )
       .populate("author", "fullName avatarUrl")
       .populate("comments.author", "fullName avatarUrl");
+
+    if (!vlog) {
+      vlog = await Vlog.findById(id)
+        .populate("author", "fullName avatarUrl")
+        .populate("comments.author", "fullName avatarUrl");
+    }
 
     if (!vlog) {
       return res.status(404).json({ message: "Vlog not found." });

@@ -44,6 +44,10 @@ const vlogSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    viewerKeys: {
+      type: [String],
+      default: [],
+    },
     likes: [
       {
         type: mongoose.Schema.Types.ObjectId,
