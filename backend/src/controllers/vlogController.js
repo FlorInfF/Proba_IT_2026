@@ -230,8 +230,7 @@ export async function updateVlog(req, res, next) {
     }
 
     const isOwner = vlog.author.toString() === req.user.id;
-    const isAdmin = req.user.role === "admin";
-    if (!isOwner && !isAdmin) {
+    if (!isOwner) {
       return res.status(403).json({ message: "You are not authorized to edit this vlog." });
     }
 
@@ -277,8 +276,7 @@ export async function deleteVlog(req, res, next) {
     }
 
     const isOwner = vlog.author.toString() === req.user.id;
-    const isAdmin = req.user.role === "admin";
-    if (!isOwner && !isAdmin) {
+    if (!isOwner) {
       return res.status(403).json({ message: "You are not authorized to delete this vlog." });
     }
 
