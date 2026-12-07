@@ -1,0 +1,38 @@
+services:
+  mongodb:
+    image: docker.io/mongodb/mongodb-community-server:8.0-ubi9-slim
+    container_name: vlog_it_mongo
+    restart: on-failure
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: vlog_it_backend
+    restart: on-failure
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/vlog_it
+      CLIENT_URL: ${CLIENT_URL}
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./.env
+    volumes:
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      - mongodb
+    
+  frontend:
+    build: ./frontend
+    container_name: vlog_it_frontend
+    restart: on-failure
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongodb_data:
+
