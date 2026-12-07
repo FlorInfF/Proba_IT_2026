@@ -55,7 +55,7 @@ export default function TagFilterMenu({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 sm:absolute sm:inset-auto sm:right-0 sm:top-12 sm:z-30 sm:block sm:bg-transparent sm:p-0"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:absolute sm:inset-auto sm:right-0 sm:top-12 sm:z-30 sm:block sm:bg-transparent sm:p-0"
     >
       <div
         onClick={(e) => e.stopPropagation()}

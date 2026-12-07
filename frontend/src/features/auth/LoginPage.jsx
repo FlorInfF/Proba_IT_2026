@@ -26,7 +26,7 @@ export default function LoginPage() {
 
     try {
       await login({ email, password });
-      navigate("/profile");
+      navigate("/");
     } catch (err) {
       setError(err.message || "Failed to log in.");
     } finally {
@@ -91,8 +91,9 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-6 flex flex-col items-center gap-2 text-center text-xs">
-          {/* Phase 3: Link to Forgot Password page */}
-          <span className="font-semibold text-white/90">Forgot password</span>
+          <Link to="/forgot-password" className="font-semibold text-white/90 hover:underline">
+            Forgot password
+          </Link>
           <p className="text-white/90">
             No account? Press here to{" "}
             <Link to="/register" className="font-semibold text-sky-300 underline hover:text-sky-200">

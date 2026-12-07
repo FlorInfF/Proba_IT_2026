@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
@@ -129,6 +130,72 @@ export async function updateMe(req, res, next) {
     }
 
     return res.status(200).json({ user: user.toSafeJSON() });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/** POST /api/auth/forgot-password */
+export async function forgotPassword(req, res, next) {
+  try {
+    const email = req.body.email?.trim().toLowerCase();
+    if (!email) {
+      return res.status(400).json({ message: "Email is required." });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ message: "No account found with this email." });
+    }
+
+    const resetToken = crypto.randomBytes(20).toString("hex");
+    user.resetToken = resetToken;
+    user.resetTokenExpires = new Date(Date.now() + 15 * 60 * 1000);
+    await user.save();
+
+    console.log(`[Forgot Password] Reset token for ${email}: ${resetToken}`);
+
+    return res.status(200).json({
+      message: "Password reset token generated.",
+      resetToken,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/** POST /api/auth/reset-password */
+export async function resetPassword(req, res, next) {
+  try {
+    const { token, password, confirmPassword } = req.body;
+
+    if (!token?.trim() || !password || !confirmPassword) {
+      return res.status(400).json({ message: "Token and new passwords are required." });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters." });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: "Passwords do not match." });
+    }
+
+    const user = await User.findOne({
+      resetToken: token.trim(),
+      resetTokenExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: "Invalid or expired reset token." });
+    }
+
+    user.passwordHash = await bcrypt.hash(password, 10);
+    user.resetToken = null;
+    user.resetTokenExpires = null;
+    await user.save();
+
+    return res.status(200).json({ message: "Password updated successfully." });
   } catch (err) {
     return next(err);
   }
